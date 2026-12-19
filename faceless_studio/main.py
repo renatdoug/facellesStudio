@@ -17,7 +17,7 @@ import sys
 import time
 from pathlib import Path
 
-from studio import __version__, align, audio, images_ai, layouts, subtitles, toon, video, visuals, voice
+from studio import __version__, align, audio, images_ai, layouts, scene3d, subtitles, toon, video, visuals, voice
 from studio.util import StudioError, check_ffmpeg, ensure_dir
 
 ROOT = Path(__file__).resolve().parent
@@ -82,6 +82,11 @@ def validate_script(data):
             toon.validate_toon(data['toon'])
         except ValueError as err:
             raise StudioError(str(err))
+    if 'cena3d' in data:
+        try:
+            scene3d.validate_config(data['cena3d'])
+        except ValueError as err:
+            raise StudioError(str(err))
     scenes = data.get('scenes')
     if not isinstance(scenes, list) or not scenes:
         raise StudioError('O roteiro precisa ter uma lista "scenes" com pelo menos uma cena.')
@@ -104,6 +109,11 @@ def validate_script(data):
         if layouts.detect_layout(s) == 'toon':
             try:
                 toon.validate_scene(s, data.get('toon'), n)
+            except ValueError as err:
+                raise StudioError(str(err))
+        if layouts.detect_layout(s) == 'cena3d':
+            try:
+                scene3d.validate_scene(s['cena3d'], n)
             except ValueError as err:
                 raise StudioError(str(err))
         if s.get('voice') is not None and not re.fullmatch(r'[a-z]{2}-[A-Z]{2}-[A-Za-z]+Neural', str(s['voice'])):
@@ -386,6 +396,11 @@ def main():
         except FileNotFoundError as err:
             raise StudioError(str(err))
 
+    if any(layouts.detect_layout(s) == 'cena3d' for _, s in chosen):
+        scene3d.check_renderer()
+    # estado de cada cena 3D calculado sobre o roteiro INTEIRO: uma cena renderizada sozinha herda o mesmo estado
+    states3d = scene3d.chain_states(data['scenes'])
+
     clips, wavs, srt, chapters = [], [], [], []
     clock = 0.0
     spans = {}  # nº da cena -> (início, fim) no vídeo final, para o relatório de alinhamento
@@ -418,6 +433,9 @@ def main():
             speech = voice.speech_seconds(src, events, speech)
         head = FADE + 0.1 if fade_in else 0.0
         tail = max(pause, FADE + 0.15) if fade_out else pause
+        if layout == 'cena3d':  # tempo de cena antes da fala (alarme, relógio correndo) e depois (levantar, cartão)
+            head += scene3d.extra_head(scene['cena3d'])
+            tail += scene3d.extra_tail(scene['cena3d'])
         frames = math.ceil((head + speech + tail) * fps)
         total = frames / fps
         words = subtitles.align_words(text, events, speech, fuzzy=idx in recordings)
@@ -427,7 +445,13 @@ def main():
         ctx = layouts.Ctx(scene, idx, w, h, theme, channel, fonts, font_name, shifted,
                           head, head + speech, total, instant=instant)
         styles, lay_events = [], []
-        if layout == 'video':
+        scene_sub = sub_mode
+        if layout == 'cena3d':
+            state3d, prev3d = states3d[idx]
+            if state3d.get('fala', 'pensamento') != 'nenhuma' or state3d.get('fim'):
+                scene_sub = 'off'  # a fala já aparece no balão (ou no grito) desenhado na cena
+            kind, amount = 'video', 0.0
+        elif layout == 'video':
             styles, lay_events = layouts.image_overlay(ctx)  # título opcional, como nas imagens
             kind, amount = 'video', 0.0
         elif layout == 'toon':
@@ -447,7 +471,7 @@ def main():
 
         ass = work / f'legendas_{idx:02}.ass'
         subtitles.write_scene_ass(ass, shifted, scene.get('callouts'), total, w, h, font_name, accent,
-                                  sub_mode, extra_styles=styles, extra_events=lay_events,
+                                  scene_sub, extra_styles=styles, extra_events=lay_events,
                                   font_path=fonts['bold'],
                                   # cenas de texto têm o nome do canal no canto superior: a tarja desce para não cobri-lo
                                   callout_top=0.10 if layout in ('image', 'video') else 0.14)
@@ -458,7 +482,15 @@ def main():
         wav = work / f'audio_{idx:02}.wav'
         audio.scene_audio(src, wav, head, total)
         clip = work / f'video_{idx:02}.mp4'
-        if layout == 'video':
+        if layout == 'cena3d':
+            job = scene3d.build_job(scene, idx, data.get('cena3d'), state3d, prev3d, shifted, head, head + speech, total,
+                                    w, h, fps, frames, font_path=fonts['bold'], preset=args.preset)
+            piece = scene3d.render(job, work, idx)
+            scene3d.add_sfx(wav, state3d, job['marcos'], head, total, seed=idx)
+            shade = scene3d.transparent_shade(work / f'vazio_{w}x{h}.png', w, h)
+            video.render_video_scene(piece.relative_to(work).as_posix(), shade.name, ass.name, clip.name, frames, w, h,
+                                     fps, fade_in, fade_out, FADE, cwd=work, preset=args.preset, entry=entry)
+        elif layout == 'video':
             piece = video.prepare_clip(videos[idx], work, idx, w, h, fps, scene.get('video_start'),
                                        scene.get('video_end'), preset=args.preset)
             shade = work / f'sombra_{idx:02}.png'

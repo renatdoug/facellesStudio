@@ -57,6 +57,7 @@ precisa ser válido e usar só os campos descritos aqui.
 | `revisar` | Lista de itens a conferir que valem para o vídeo todo. |
 | `fontes` | Lista de textos com as fontes usadas (para a descrição do vídeo). Não aparece no vídeo. |
 | `toon` | Só para **cartum** (seção 5.1): `{"background": "room", "characters": {...}}`. |
+| `cena3d` | Só para **minissérie 3D** (seção 5.2): `{"cenario": "quarto", "personagem": {...}}`. |
 
 ## 5. Cenas
 
@@ -72,7 +73,7 @@ Cada cena é um objeto de `scenes`. O tipo da cena é escolhido pelo conteúdo: 
 | `image` | Caminho de um arquivo de imagem do usuário. **Deixe de fora.** |
 | `video`, `video_start`, `video_end` | Clipe de vídeo de fundo. **Não use**, a menos que o usuário informe o arquivo. |
 | `audio` | Caminho de uma **gravação de voz do usuário** para esta fala (no lugar da voz sintética). **Deixe de fora**: o usuário preenche depois de gravar. O `narration` deve ser exatamente o que será dito. |
-| `layout` | Força o tipo (`card`, `image`, `video`, `toon`, `list`, `number`, `compare`, `quote`, `chart`). Normalmente **deixe de fora**. |
+| `layout` | Força o tipo (`card`, `image`, `video`, `toon`, `cena3d`, `list`, `number`, `compare`, `quote`, `chart`). Normalmente **deixe de fora**. |
 | `transition` | Entrada desta cena: `cut`, `fade`, `punch` ou `flash`. Sem ela vale `default_transition`. |
 | `motion` | Câmera: `auto` (padrão), `zoom_in`, `zoom_out`, `pan_left`, `pan_right`, `pan_up`, `pan_down`, `shake`, `static`. |
 | `motion_amount` | Intensidade do movimento só desta cena. Raramente necessário. |
@@ -112,6 +113,29 @@ pelo programa: a boca abre e fecha junto com a fala, piscam, mudam de expressão
   Use quando a fala citar uma ação ou uma conta: "eu fiz a conta" pede uma `formula`.
 - Use `"subtitles": "topbox"`, `"resolution": "1080x1920"` e `"images": {"provider": "none"}`. Não use `prompt`, `items` nem `chart` nas cenas de cartum.
 - Fale como em um diálogo: frases curtas, perguntas e respostas, 6 a 16 palavras por fala. Varie `emotion` e `gesture`.
+
+### 5.2 Minissérie 3D: pensamentos de um personagem no dia a dia (opcional)
+
+Para episódios curtos de humor do cotidiano: um personagem 3D low-poly num cenário desenhado pelo programa (sem imagens
+de IA). Cada cena é **um pensamento** do personagem (a `narration`), que aparece num balão; o cenário reage (alarme,
+relógio, câmera, olhos, amanhecer). Precisa do Node.js e do Chrome ou Edge no computador.
+
+- No roteiro: `"cena3d": {"cenario": "quarto", "personagem": {"pele": "#e0a476", "cabelo": "#3b2416", "pijama": "#6aa4d8", "calca": "#2f4b73", "cobertor": "#e76f51"}}`.
+  Cenário disponível: `quarto` (cama, criado-mudo com celular e despertador, janela). Cores no formato `#RRGGBB` (todas opcionais).
+- Em cada cena: `narration` (o pensamento, 2 a 10 palavras) e `"cena3d": {...}` (pode ser `{}`). Campos da cena:
+  - `relogio`: `"06:05"`, ou `"06:15>06:25"` para o relógio **correr** antes da fala (passagem de tempo).
+  - `olhos`: `fechados`, `semiabertos`, `abertos`, `arregalados` (mudam quando a fala começa).
+  - `camera`: `aberta` (quarto todo), `media`, `perto` (rosto e travesseiro), `rosto` (close, para o susto).
+  - `dia`: `noite`, `dia` ou `amanhecendo` (a janela clareia enquanto o relógio corre).
+  - `fala`: `pensamento` (balão, padrão), `grito` (letreiro grande tremendo) ou `nenhuma` (só a legenda normal).
+  - `alarme` (true: o celular toca e vibra), `som_alarme` (texto do som, padrão "TRIIIM!"), `soneca` (true: ele estica o braço e aperta a soneca no fim da fala; exige `alarme`).
+  - `salto`: texto curto de passagem de tempo, ex. `"+5 MIN"` (tela escurece e volta). `zzz`: true = ele cochila antes da fala.
+  - `levanta`: true = pula da cama depois da fala (as cenas seguintes continuam com ele sentado). `alerta`: relógio em vermelho.
+  - `selo`: `{"episodio": "EP. 1", "titulo": "Só mais 5 minutos"}` no começo do episódio. `fim`: `{"titulo": "O banho de 3 minutos", "episodio": "EP. 2"}` = cartão "próximo episódio".
+  - `antes` / `depois`: segundos de cena antes e depois da fala (0 a 4), para o alarme tocar, o relógio correr ou ele levantar.
+- `relogio`, `olhos`, `camera` e `dia` **continuam** da cena 3D anterior quando você não os escreve: só mude o que muda.
+- Use `"resolution": "1080x1920"`, `"subtitles": "pop"` e `"images": {"provider": "none"}`. Não use `prompt`, `items` nem `chart` nessas cenas.
+- Escreva como alguém pensando: frases curtas, ironia, autoengano, uma virada no fim e um gancho para o próximo episódio.
 
 ## 6. Gráficos
 

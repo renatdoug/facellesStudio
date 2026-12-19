@@ -30,6 +30,16 @@ echo Instalando as dependencias...
 pip install --upgrade pip >nul
 pip install -r requirements.txt
 
+where node >nul 2>nul
+if %errorlevel%==0 (
+    echo Instalando o renderizador de cenas 3D ^(Node^)...
+    pushd render3d
+    call npm install --no-audit --no-fund
+    popd
+) else (
+    echo Aviso: Node.js nao encontrado. As cenas 3D ^(campo "cena3d"^) precisam dele: https://nodejs.org
+)
+
 if not exist .env (
     copy .env.exemplo .env >nul
     echo Criado o arquivo .env - edite-o se for usar OpenAI ou Gemini para gerar imagens.

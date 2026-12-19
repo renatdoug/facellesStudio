@@ -254,7 +254,7 @@ export default function Inspector({ scene, layout, channel, video, narrationSeco
           {ENTRIES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </select>
       </label>
-      {layout !== 'video' && layout !== 'toon' && (
+      {layout !== 'video' && layout !== 'toon' && layout !== 'cena3d' && (
         <label className="field">
           <span>Movimento da câmera</span>
           <select value={scene.motion ?? 'auto'} onChange={(e) => {

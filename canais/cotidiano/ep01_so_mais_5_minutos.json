@@ -1,0 +1,38 @@
+{
+  "title": "Ep. 1 — Só mais 5 minutos",
+  "channel": "Cotidiano",
+  "resolution": "1080x1920",
+  "voice": "pt-BR-AntonioNeural",
+  "rate": "+5%",
+  "subtitles": "pop",
+  "pause": 0.15,
+  "cena3d": {
+    "cenario": "quarto",
+    "personagem": {"pele": "#e0a476", "cabelo": "#3b2416", "pijama": "#6aa4d8", "calca": "#2f4b73", "cobertor": "#e76f51"}
+  },
+  "scenes": [
+    {"narration": "Não. Não pode ser seis horas.",
+     "cena3d": {"relogio": "06:00", "olhos": "fechados", "camera": "aberta", "dia": "noite", "alarme": true, "soneca": true,
+                "selo": {"episodio": "EP. 1", "titulo": "Só mais 5 minutos"}, "antes": 1.6}},
+    {"narration": "Só cinco minutinhos.", "cena3d": {}},
+    {"narration": "Cinco minutos não mudam nada.", "cena3d": {}},
+    {"narration": "Mudam sim.",
+     "cena3d": {"relogio": "06:05", "salto": "+5 MIN", "camera": "perto", "alarme": true, "soneca": true, "antes": 0.9}},
+    {"narration": "Eu tava no melhor sonho da minha vida.", "cena3d": {}},
+    {"narration": "Se eu levantar agora, dá tempo do café.", "cena3d": {}},
+    {"narration": "Se eu ficar mais dez, tomo café no ônibus.", "cena3d": {}},
+    {"narration": "...Eu não tomo café no ônibus.", "cena3d": {"olhos": "semiabertos", "antes": 0.5}},
+    {"narration": "Tá. Plano:",
+     "cena3d": {"relogio": "06:15", "salto": "+10 MIN", "camera": "media", "olhos": "fechados", "alarme": true, "soneca": true,
+                "antes": 0.9}},
+    {"narration": "Banho de três minutos.", "cena3d": {}},
+    {"narration": "Roupa de ontem.", "cena3d": {}},
+    {"narration": "Ninguém lembra a roupa de ontem.", "cena3d": {}},
+    {"narration": "Lembra sim. A Cláudia lembra.", "cena3d": {"olhos": "semiabertos", "antes": 0.4}},
+    {"narration": "Seis e vinte e cinco?!",
+     "cena3d": {"relogio": "06:15>06:25", "dia": "amanhecendo", "zzz": true, "olhos": "arregalados", "camera": "rosto",
+                "fala": "grito", "alerta": true, "levanta": true, "antes": 2.2, "depois": 1.0}},
+    {"narration": "No próximo episódio: o banho de três minutos.",
+     "cena3d": {"fim": {"titulo": "O banho de 3 minutos", "episodio": "EP. 2"}, "antes": 0.3}}
+  ]
+}

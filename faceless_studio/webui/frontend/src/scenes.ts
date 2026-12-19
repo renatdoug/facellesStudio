@@ -1,7 +1,7 @@
 import type { Scene } from './types'
 
 export const CONTENT_KEYS = ['image', 'prompt', 'video', 'video_start', 'video_end', 'items', 'number',
-  'chart', 'compare', 'quote', 'speaker', 'emotion', 'reaction', 'gesture', 'camera'] as const
+  'chart', 'compare', 'quote', 'speaker', 'emotion', 'reaction', 'gesture', 'camera', 'cena3d'] as const
 
 export interface Kind { id: string; label: string; hint: string; soon?: boolean; onlyWhenCurrent?: boolean }
 
@@ -10,6 +10,7 @@ export const KINDS: Kind[] = [
   { id: 'video', label: 'Vídeo', hint: 'Clipe seu como fundo, com a narração e as legendas por cima' },
   { id: 'ai_video', label: 'Vídeo IA', hint: 'Em breve: transformar a imagem gerada em um clipe animado', soon: true },
   { id: 'toon', label: 'Cartum', hint: 'Bonecos animados em diálogo (criado pela importação de falas Nome: texto)', onlyWhenCurrent: true },
+  { id: 'cena3d', label: 'Cena 3D', hint: 'Minissérie: personagem 3D no quarto, pensamento em balão (campo cena3d)', onlyWhenCurrent: true },
   { id: 'list', label: 'Lista', hint: 'Itens que surgem conforme a narração' },
   { id: 'number', label: 'Número', hint: 'Valor em destaque com contagem' },
   { id: 'chart', label: 'Gráfico', hint: 'Barras ou linha' },
@@ -37,6 +38,7 @@ const SKELETON: Record<string, Scene> = {
   quote: { quote: { text: 'Escreva a citação aqui.', author: '' } },
   card: {},
   toon: {},
+  cena3d: { cena3d: {} },
 }
 
 /** Troca o tipo da cena: remove o conteúdo dos outros tipos e cria um esqueleto do novo. */
@@ -75,6 +77,7 @@ export function duplicateScene(scene: Scene, existing: Scene[]): Scene {
 /** Espelha layouts.detect_layout() do Python, para o rascunho ainda não salvo. */
 export function detectLayout(scene: Scene): string {
   if (scene.layout) return scene.layout
+  if (scene.cena3d !== undefined && scene.cena3d !== null) return 'cena3d'
   if (scene.speaker) return 'toon'
   if (scene.video) return 'video'
   if (scene.image || scene.prompt) return 'image'

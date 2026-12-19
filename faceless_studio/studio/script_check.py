@@ -10,16 +10,16 @@ Serve a importação de roteiros escritos por IA (guia_roteiro_ia.md) e ao edito
 import difflib
 from pathlib import Path
 
-from . import layouts, subtitles, toon, toon_props, video
+from . import layouts, scene3d, subtitles, toon, toon_props, video
 
 # Campos que o motor lê. Mantido em sincronia com o guia (tests/test_import.py confere os dois).
 SCRIPT_KEYS = ('title', 'channel', 'theme', 'voice', 'rate', 'resolution', 'fps', 'subtitles', 'default_transition', 'pause',
                'music', 'music_volume_db', 'motion_amount', 'font_bold', 'font_regular', 'images', 'scenes',
-               'revisar', 'fontes', 'toon')
+               'revisar', 'fontes', 'toon', 'cena3d')
 SCENE_KEYS = ('id', 'title', 'headline', 'narration', 'prompt', 'image', 'video', 'video_start', 'video_end',
               'layout', 'transition', 'motion', 'motion_amount', 'overlay_title', 'callouts', 'chapter', 'visual',
               'items', 'number', 'chart', 'compare', 'quote', 'revisar', 'speaker', 'emotion', 'reaction', 'gesture',
-              'camera', 'voice', 'demo', 'demo_at', 'audio')
+              'camera', 'voice', 'demo', 'demo_at', 'audio', 'cena3d')
 CHART_KEYS = ('type', 'labels', 'values', 'series', 'unit', 'decimals', 'highlight', 'source', 'on_words',
               'orient', 'zero', 'animate', 'on_word', 'at')
 NUMBER_KEYS = ('value', 'decimals', 'prefix', 'suffix', 'label', 'source', 'on_word', 'at')
@@ -142,6 +142,13 @@ def check(data, project_dir=None):
             layout = layouts.detect_layout(scene)
         except Exception:  # validate_script já recusa layout inválido
             continue
+        if layout == 'cena3d':
+            if isinstance(scene.get('cena3d'), dict):
+                out += _unknown(scene['cena3d'], scene3d.SCENE_FIELDS, n, 'em "cena3d"')
+            words3d = len(str(scene.get('narration', '')).split())
+            if words3d > 14:
+                out.append(_issue('aviso', n, 'narration', f'Pensamento longo ({words3d} palavras): o balão fica grande; '
+                                                            'divida em duas cenas.'))
         if layout == 'list':
             out += _check_items(scene.get('items'), n)
         elif layout == 'number':
@@ -185,4 +192,6 @@ def check(data, project_dir=None):
 CHOICES = {'transition': video.ENTRIES, 'motion': video.MOTIONS, 'subtitles': subtitles.CAPTION_MODES,
            'layout': layouts.LAYOUTS, 'emotion': tuple(toon.EMOTIONS), 'gesture': toon.GESTURES, 'camera': toon.CAMERAS,
            'hair': toon.HAIRS, 'demo': toon_props.VISUALS,
-           'outfit': toon.OUTFITS, 'accessories': toon.ACCESSORIES, 'preset': tuple(toon.PRESETS)}
+           'outfit': toon.OUTFITS, 'accessories': toon.ACCESSORIES, 'preset': tuple(toon.PRESETS),
+           'cena3d.cenario': scene3d.CENARIOS, 'cena3d.camera': scene3d.CAMERAS, 'cena3d.olhos': scene3d.OLHOS,
+           'cena3d.dia': scene3d.DIAS, 'cena3d.fala': scene3d.FALAS}

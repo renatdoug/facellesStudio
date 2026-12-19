@@ -11,6 +11,8 @@ source .venv/bin/activate
 pip install --upgrade pip >/dev/null
 pip install -r requirements.txt
 
+if command -v node >/dev/null; then (cd render3d && npm install --no-audit --no-fund); else echo "Aviso: Node.js não encontrado. As cenas 3D (campo \"cena3d\") precisam dele: https://nodejs.org"; fi
+
 [ -f .env ] || { cp .env.exemplo .env; echo "Criado .env — edite-o se for usar OpenAI ou Gemini."; }
 
 echo
