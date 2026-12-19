@@ -1,0 +1,14 @@
+{
+  "name": "faceless-render3d",
+  "private": true,
+  "version": "0.14.0",
+  "description": "Cenas 3D (Three.js) do Faceless Studio, renderizadas num navegador sem janela",
+  "type": "module",
+  "dependencies": {
+    "puppeteer-core": "^26.3.0",
+    "three": "^0.187.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

@@ -11,7 +11,7 @@ from . import ass_helpers, chart_anim, charts, visuals
 from .subtitles import ass_color, esc, find_word_time
 from .util import StudioError
 
-LAYOUTS = ('card', 'image', 'video', 'toon', 'list', 'number', 'compare', 'quote', 'chart')
+LAYOUTS = ('card', 'image', 'video', 'toon', 'cena3d', 'list', 'number', 'compare', 'quote', 'chart')
 TEXT_LAYOUTS = ('list', 'number', 'compare', 'quote', 'chart')
 
 
@@ -20,6 +20,8 @@ def detect_layout(scene):
         if scene['layout'] not in LAYOUTS:
             raise StudioError(f'Layout "{scene["layout"]}" inválido. Use: ' + ', '.join(LAYOUTS))
         return scene['layout']
+    if scene.get('cena3d') is not None:  # cena 3D (minissérie): cenário e personagem desenhados pelo render3d/
+        return 'cena3d'
     if scene.get('speaker'):  # cena de bonecos animados (cartum)
         return 'toon'
     if scene.get('video'):  # clipe do usuário (ou, no futuro, gerado por IA) como fundo

@@ -1,5 +1,55 @@
 # Changelog
 
+## v0.14.0 — cenas 3D para minissérie (campo `cena3d`) — EXPERIMENTAL
+
+Pedido do Renato: uma minissérie do cotidiano em Shorts, cada um um episódio, com os pensamentos do personagem
+(Ep. 1 "Só mais 5 minutos": o alarme toca, ele aperta a soneca, pensa, e acorda às 06:25). O piloto foi feito fora do
+Studio; esta versão traz o mesmo cenário para dentro do motor, guiado pelo roteiro.
+- **Novo tipo de cena `cena3d`** (layout detectado pelo campo `cena3d` na cena, mesmo vazio `{}`). A `narration` é o
+  pensamento do personagem: aparece num **balão** com as palavras escurecendo conforme são faladas (`fala: pensamento`),
+  num **letreiro gritado** (`grito`) ou só na legenda normal (`nenhuma`). Nas duas primeiras a legenda do Studio é
+  desligada na cena (a SRT continua completa).
+- **Renderizador 3D** em `render3d/` (Node + Three.js + Chrome/Edge sem janela, via puppeteer-core): desenha quadro a
+  quadro, em tempo de vídeo (não em tempo real), e entrega um MP4 mudo com o número EXATO de quadros; o Studio usa o
+  clipe como uma cena de vídeo (fades, entradas e áudio iguais aos das outras cenas). Cenário `quarto`: cama,
+  personagem low-poly (cores em `cena3d.personagem`), criado-mudo com celular e despertador, janela que amanhece.
+  Usa a fonte do Studio (servida para a página). Cache por conteúdo do job + código do cenário (`temp/cena3d/`).
+- **Estado da cena** (`relogio`, `olhos`, `camera`, `dia`) **continua da cena 3D anterior** quando o roteiro não o
+  repete; `relogio` "06:15>06:25" faz o relógio correr; `alarme`/`soneca` (o braço sai do cobertor e aperta a soneca
+  no fim da fala), `salto` (passagem de tempo com texto), `zzz`, `levanta` (pula da cama; as cenas seguintes continuam
+  com ele sentado), `alerta`, `selo` (abertura "EP. 1") e `fim` (cartão "próximo episódio"). `antes`/`depois` dão
+  segundos de cena antes e depois da fala.
+- **Marcos de tempo calculados no Python** (`studio/scene3d.py`, `marcos()`) e usados pelos dois lados: o desenho e os
+  **efeitos sonoros sintetizados** (alarme, toque na soneca, passagem de tempo, relógio correndo, passarinhos,
+  balão, susto, levantar, vinheta), misturados na faixa da cena sem mudar a duração.
+- Interface web: tipo "Cena 3D" reconhecido (rótulo, prévia de texto; sem "Movimento da câmera"). O conteúdo de
+  `cena3d` ainda é editado no JSON. Guia de IA: seção 5.2. `setup.bat`/`setup.sh` rodam `npm install` em `render3d/`
+  quando o Node existe.
+- Roteiro: `canais/cotidiano/ep01_so_mais_5_minutos.json` (15 cenas). Validado aqui em `--no-voice --draft`:
+  46,8 s, 720x1280; ~0,3 s por quadro com WebGL POR SOFTWARE (servidor sem placa de vídeo); no Windows o Chrome usa a
+  placa de vídeo (`FACELESS_3D_CPU=1` força o modo por software se a placa der problema; `FACELESS_CHROME` aponta outro
+  navegador).
+- **Revisão antes do PR** (pedido do Renato: Node x Puppeteer, herança de estado, falhas e tempo máximo):
+  - **Node**: o puppeteer-core 26 exige **Node 22.12+** (o Node 20 saiu de suporte em abril/2026). `package.json`
+    declara `engines`; o Studio confere a versão antes de renderizar (`check_renderer`) e o `render.mjs` confere de
+    novo antes de carregar o Puppeteer (sai com código 5 e mensagem clara, em vez de um erro de sintaxe obscuro).
+  - **Herança de estado**: estava ERRADA em render parcial. O estado era herdado só entre as cenas escolhidas, então
+    `--scenes 5-5` e a "Prévia desta cena" da interface começavam do zero (sem relógio, câmera aberta). Agora
+    `scene3d.chain_states()` calcula o estado sobre o roteiro inteiro; conferido renderizando a cena 5 sozinha
+    (herda 06:05 e câmera perto da cena 4). Cenas comuns no meio não quebram a continuidade.
+  - **Falhas e tempo máximo**: o Python roda o renderizador com **tempo máximo** (2 min + 3 s por quadro;
+    `FACELESS_3D_TIMEOUT` substitui) e, se estourar, encerra o Node **e o navegador** (grupo de processos; `taskkill /T`
+    no Windows). Falha com a placa de vídeo (WebGL não abre, trava, navegador cai) gera **uma** nova tentativa por
+    software; sem Chrome/Edge, Node antigo ou uso errado não tentam de novo. No `render.mjs`: tempo máximo por quadro
+    (60 s, `FACELESS_3D_FRAME_TIMEOUT_MS`), para abrir o navegador e carregar o cenário; navegador que cai, FFmpeg
+    ausente ou que para de aceitar quadros, Ctrl+C: tudo fecha navegador/FFmpeg e apaga o `.part.mp4`. Conferido
+    matando o Chrome no meio de uma cena (sai com erro legível, sem processo nem arquivo parcial sobrando).
+  - Testes: 30 em `tests/test_scene3d.py` (inclui render travado com processo filho, nova tentativa por software,
+    Node antigo e cena isolada).
+- **Limites conhecidos**: 1 cenário e 1 personagem; corpo quase parado (olhos, cabeça, braço da soneca, levantar);
+  pensado para vertical (no horizontal os letreiros ficam pequenos); não testado ainda no Windows do Renato nem com voz
+  real (edge-tts ou gravada); a interface web não edita os campos de `cena3d`.
+
 ## v0.13.0 — personagens por recortes (aparência criada pelo Gemini, animada por código) — protótipo
 
 Pedido do Renato: personagens visualmente mais elaborados, criados por IA uma única vez e reaproveitados em muitas cenas e episódios, sem gerar imagem a cada fala (novelinha). Os bonecos desenhados por código continuam iguais; o novo tipo convive com eles.
